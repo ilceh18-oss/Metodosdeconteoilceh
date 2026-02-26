@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="es" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Métodos de Conteo - CONALEP Salamanca</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Space Grotesk', sans-serif; }
+    code, .mono { font-family: 'JetBrains Mono', monospace; }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+    }
+    
+    .card-glow {
+      box-shadow: 0 0 40px rgba(59, 130, 246, 0.1);
+    }
+    
+    .nav-item {
+      transition: all 0.3s ease;
+    }
+    
+    .nav-item:hover {
+      transform: translateX(8px);
+    }
+    
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(59, 130, 246, 0.2) 0%, transparent 100%);
+      border-left: 3px solid #3b82f6;
+    }
+    
+    .formula-box {
+      background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+    
+    .example-box {
+      background: linear-gradient(135deg, #134e4a 0%, #0f172a 100%);
+      border: 1px solid rgba(20, 184, 166, 0.3);
+    }
+    
+    .practice-box {
+      background: linear-gradient(135deg, #4c1d95 0%, #0f172a 100%);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+    
+    .calculator-input {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+    
+    .calculator-input:focus {
+      border-color: #3b82f6;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+    
+    .pascal-cell {
+      transition: all 0.3s ease;
+    }
+    
+    .pascal-cell:hover {
+      transform: scale(1.2);
+      background: #3b82f6;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .section-content {
+      animation: fadeIn 0.5s ease-out;
+    }
+    
+    .scroll-container {
+      scrollbar-width: thin;
+      scrollbar-color: #3b82f6 #1e293b;
+    }
+    
+    .scroll-container::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    .scroll-container::-webkit-scrollbar-track {
+      background: #1e293b;
+    }
+    
+    .scroll-container::-webkit-scrollbar-thumb {
+      background: #3b82f6;
+      border-radius: 4px;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full gradient-bg text-gray-100">
+  <div class="h-full flex flex-col lg:flex-row overflow-hidden"><!-- Sidebar Navigation -->
+   <nav class="lg:w-80 bg-slate-900/80 backdrop-blur-sm border-b lg:border-b-0 lg:border-r border-slate-700/50 flex-shrink-0">
+    <div class="p-6">
+     <div class="flex items-center gap-3 mb-2">
+      <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center text-2xl">
+       🧮
+      </div>
+      <div>
+       <h1 id="blog-title" class="text-xl font-bold text-white">Métodos de Conteo</h1>
+       <p id="school-name" class="text-sm text-blue-400">CONALEP Salamanca</p>
+      </div>
+     </div>
+     <p id="subject-name" class="text-xs text-slate-400 ml-15">Matemáticas Discretas</p>
+    </div>
+    <div class="px-4 pb-4 lg:pb-6 overflow-x-auto lg:overflow-x-visible">
+     <ul class="flex lg:flex-col gap-1 min-w-max lg:min-w-0" id="nav-menu">
+      <li><button onclick="showSection('intro')" class="nav-item active w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:text-white flex items-center gap-3" data-section="intro"> <span class="text-lg">📚</span> <span class="hidden lg:inline">Introducción</span> </button></li>
+      <li><button onclick="showSection('principios')" class="nav-item w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:text-white flex items-center gap-3" data-section="principios"> <span class="text-lg">⚡</span> <span class="hidden lg:inline">Principios Fundamentales</span> </button></li>
+      <li><button onclick="showSection('permutaciones')" class="nav-item w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:text-white flex items-center gap-3" data-section="permutaciones"> <span class="text-lg">🔄</span> <span class="hidden lg:inline">Permutaciones</span> </button></li>
+      <li><button onclick="showSection('combinaciones')" class="nav-item w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:text-white flex items-center gap-3" data-section="combinaciones"> <span class="text-lg">🎯</span> <span class="hidden lg:inline">Combinaciones</span> </button></li>
+      <li><button onclick="showSection('pascal')" class="nav-item w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:text-white flex items-center gap-3" data-section="pascal"> <span class="text-lg">🔺</span> <span class="hidden lg:inline">Triángulo de Pascal</span> </button></li>
+      <li><button onclick="showSection('aplicaciones')" class="nav-item w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:text-white flex items-center gap-3" data-section="aplicaciones"> <span class="text-lg">💻</span> <span class="hidden lg:inline">Aplicaciones en Computación</span> </button></li>
+      <li><button onclick="showSection('calculadora')" class="nav-item w-full text-left px-4 py-3 rounded-lg text-sm font-medium text-slate-300 hover:text-white flex items-center gap-3" data-section="calculadora"> <span class="text-lg">🔢</span> <span class="hidden lg:inline">Calculadora Interactiva</span> </button></li>
+     </ul>
+    </div>
+   </nav><!-- Main Content -->
+   <main class="flex-1 overflow-auto scroll-container">
+    <div class="max-w-4xl mx-auto p-6 lg:p-8"><!-- Introducción -->
+     <section id="section-intro" class="section-content">
+      <header class="mb-8"><span class="inline-block px-3 py-1 bg-blue-500/20 text-blue-400 rounded-full text-sm font-medium mb-4">Unidad 1</span>
+       <h2 class="text-3xl lg:text-4xl font-bold text-white mb-4">Identificación de Métodos de Conteo</h2>
+       <p class="text-slate-400 text-lg">Fundamentos para el análisis combinatorio en informática</p>
+      </header>
+      <div class="space-y-6">
+       <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2"><span class="text-2xl">🎯</span> ¿Qué son los Métodos de Conteo?</h3>
+        <p class="text-slate-300 leading-relaxed mb-4">Los <strong class="text-blue-400">métodos de conteo</strong> son técnicas matemáticas que nos permiten determinar el número de formas posibles en que puede ocurrir un evento, sin necesidad de enumerar cada posibilidad una por una.</p>
+        <p class="text-slate-300 leading-relaxed">En el área de informática, estos métodos son fundamentales para analizar la complejidad de algoritmos, diseñar estructuras de datos eficientes, calcular probabilidades en sistemas y optimizar procesos computacionales.</p>
+       </div>
+       <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2"><span class="text-2xl">💡</span> Importancia en Informática</h3>
+        <div class="grid md:grid-cols-2 gap-4">
+         <div class="bg-slate-900/50 rounded-xl p-4 border border-slate-600/30">
+          <h4 class="font-semibold text-cyan-400 mb-2">🔐 Seguridad</h4>
+          <p class="text-slate-400 text-sm">Calcular combinaciones posibles de contraseñas y claves de encriptación.</p>
+         </div>
+         <div class="bg-slate-900/50 rounded-xl p-4 border border-slate-600/30">
+          <h4 class="font-semibold text-cyan-400 mb-2">📊 Algoritmos</h4>
+          <p class="text-slate-400 text-sm">Analizar la complejidad y eficiencia de algoritmos de búsqueda y ordenamiento.</p>
+         </div>
+         <div class="bg-slate-900/50 rounded-xl p-4 border border-slate-600/30">
+          <h4 class="font-semibold text-cyan-400 mb-2">🎮 Desarrollo de Juegos</h4>
+          <p class="text-slate-400 text-sm">Calcular posibles estados del juego y probabilidades de eventos.</p>
+         </div>
+         <div class="bg-slate-900/50 rounded-xl p-4 border border-slate-600/30">
+          <h4 class="font-semibold text-cyan-400 mb-2">🌐 Redes</h4>
+          <p class="text-slate-400 text-sm">Determinar rutas posibles y configuraciones de red.</p>
+         </div>
+        </div>
+       </div>
+       <div class="formula-box rounded-2xl p-6">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2"><span class="text-2xl">🎓</span> Objetivos de Aprendizaje</h3>
+        <ul class="space-y-3 text-slate-300">
+         <li class="flex items-start gap-3"><span class="text-green-400 mt-1">✓</span> <span>Resolver problemas utilizando el <strong class="text-blue-400">principio de adición</strong>.</span></li>
+         <li class="flex items-start gap-3"><span class="text-green-400 mt-1">✓</span> <span>Aplicar el <strong class="text-blue-400">principio de multiplicación</strong> en situaciones prácticas.</span></li>
+         <li class="flex items-start gap-3"><span class="text-green-400 mt-1">✓</span> <span>Calcular <strong class="text-blue-400">permutaciones</strong> con y sin repetición.</span></li>
+         <li class="flex items-start gap-3"><span class="text-green-400 mt-1">✓</span> <span>Resolver problemas usando <strong class="text-blue-400">combinaciones</strong>.</span></li>
+         <li class="flex items-start gap-3"><span class="text-green-400 mt-1">✓</span> <span>Aplicar estos conceptos en <strong class="text-blue-400">programación y sistemas computacionales</strong>.</span></li>
+        </ul>
+       </div>
+      </div>
+     </section><!-- Principios Fundamentales -->
+     <section id="section-principios" class="section-content hidden">
+      <header class="mb-8"><span class="inline-block px-3 py-1 bg-yellow-500/20 text-yellow-400 rounded-full text-sm font-medium mb-4">Tema 1</span>
+       <h2 class="text-3xl lg:text-4xl font-bold text-white mb-4">Principios Fundamentales del Conteo</h2>
+       <p class="text-slate-400 text-lg">Las bases de todo análisis combinatorio</p>
+      </header>
+      <div class="space-y-6"><!-- Principio de Adición -->
+       <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2"><span class="text-2xl">➕</span> Principio de Adición (Regla de la Suma)</h3>
+        <p class="text-slate-300 leading-relaxed mb-4">Si un evento A puede ocurrir de <strong class="text-blue-400">m</strong> maneras y un evento B puede ocurrir de <strong class="text-blue-400">n</strong> maneras, y ambos eventos son <strong class="text-yellow-400">mutuamente excluyentes</strong> (no pueden ocurrir al mismo tiempo), entonces el número de formas en que puede ocurrir A <strong class="text-green-400">O</strong> B es:</p>
+        <div class="formula-box rounded-xl p-4 text-center mb-6">
+         <p class="text-2xl font-bold text-white mono">m + n</p>
+         <p class="text-slate-400 text-sm mt-2">Total de formas = Formas de A + Formas de B</p>
+        </div>
+        <div class="example-box rounded-xl p-5">
+         <h4 class="font-semibold text-teal-400 mb-3 flex items-center gap-2"><span>💻</span> Ejemplo en Informática</h4>
+         <p class="text-slate-300 mb-3">Una tienda de computadoras ofrece <strong class="text-blue-400">3 modelos de tablets</strong> y <strong class="text-blue-400">5 modelos de smartphones</strong>. ¿Cuántas opciones tiene un cliente si quiere comprar UN dispositivo?</p>
+         <div class="bg-slate-900/50 rounded-lg p-4 mono text-sm">
+          <p class="text-green-400">// Aplicando el principio de adición</p>
+          <p class="text-slate-300">tablets = 3</p>
+          <p class="text-slate-300">smartphones = 5</p>
+          <p class="text-yellow-400">total_opciones = tablets + smartphones = <strong class="text-white">8</strong></p>
+         </div>
+        </div>
+       </div><!-- Principio de Multiplicación -->
+       <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2"><span class="text-2xl">✖️</span> Principio de Multiplicación (Regla del Producto)</h3>
+        <p class="text-slate-300 leading-relaxed mb-4">Si un evento A puede ocurrir de <strong class="text-blue-400">m</strong> maneras y, después de que ocurra A, un evento B puede ocurrir de <strong class="text-blue-400">n</strong> maneras, entonces los dos eventos pueden ocurrir en secuencia de:</p>
+        <div class="formula-box rounded-xl p-4 text-center mb-6">
+         <p class="text-2xl font-bold text-white mono">m × n</p>
+         <p class="text-slate-400 text-sm mt-2">Total de combinaciones = Formas de A × Formas de B</p>
+        </div>
+        <div class="example-box rounded-xl p-5 mb-4">
+         <h4 class="font-semibold text-teal-400 mb-3 flex items-center gap-2"><span>🍔</span> Ejemplo Cotidiano</h4>
+         <p class="text-slate-300 mb-3">En un restaurante hay <strong class="text-blue-400">3 entradas</strong> (sopa, ensalada, pan) y <strong class="text-blue-400">5 platos principales</strong>. ¿Cuántas comidas diferentes puedes armar?</p>
+         <div class="bg-slate-900/50 rounded-lg p-4 mono text-sm">
+          <p class="text-green-400">// Aplicando el principio de multiplicación</p>
+          <p class="text-slate-300">entradas = 3</p>
+          <p class="text-slate-300">platos = 5</p>
+          <p class="text-yellow-400">comidas_posibles = entradas × platos = 3 × 5 = <strong class="text-white">15</strong></p>
+         </div>
+        </div>
+        <div class="example-box rounded-xl p-5">
+         <h4 class="font-semibold text-teal-400 mb-3 flex items-center gap-2"><span>🔐</span> Ejemplo en Programación: Contraseñas</h4>
+         <p class="text-slate-300 mb-3">Una contraseña tiene <strong class="text-blue-400">4 dígitos</strong> (0-9). ¿Cuántas contraseñas diferentes son posibles si se permite repetición?</p>
+         <div class="bg-slate-900/50 rounded-lg p-4 mono text-sm">
+          <p class="text-green-400">// Cada posición tiene 10 opciones (0-9)</p>
+          <p class="text-slate-300">opciones_por_digito = 10</p>
+          <p class="text-slate-300">posiciones = 4</p>
+          <p class="text-yellow-400">total_contraseñas = 10 × 10 × 10 × 10 = 10⁴ = <strong class="text-white">10,000</strong></p>
+         </div>
+        </div>
+       </div><!-- Flujos de Decisión -->
+       <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2"><span class="text-2xl">🔀</span> Aplicación en Flujos de Decisión</h3>
+        <p class="text-slate-300 leading-relaxed mb-4">En programación, los flujos de decisión con condiciones lógicas (<code class="bg-slate-700 px-2 py-1 rounded text-cyan-400">if</code>, <code class="bg-slate-700 px-2 py-1 rounded text-cyan-400">else</code>) generan diferentes caminos de ejecución.</p>
+        <div class="example-box rounded-xl p-5">
+         <h4 class="font-semibold text-teal-400 mb-3">Ejemplo: Combinaciones de Condiciones Lógicas</h4>
+         <p class="text-slate-300 mb-3">Si tienes <strong class="text-blue-400">3 variables booleanas</strong> (verdadero/falso), ¿cuántas combinaciones de estados existen?</p>
+         <div class="bg-slate-900/50 rounded-lg p-4 mono text-sm mb-4">
+          <p class="text-green-400">// Cada variable tiene 2 estados: true o false</p>
+          <p class="text-slate-300">variable_a: [true, false] → 2 opciones</p>
+          <p class="text-slate-300">variable_b: [true, false] → 2 opciones</p>
+          <p class="text-slate-300">variable_c: [true, false] → 2 opciones</p>
+          <p class="text-yellow-400 mt-2">combinaciones = 2 × 2 × 2 = 2³ = <strong class="text-white">8</strong></p>
+         </div>
+         <div class="bg-slate-900/50 rounded-lg p-4">
+          <p class="text-slate-400 text-sm mb-2">Las 8 combinaciones son:</p>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs mono"><span class="bg-slate-800 px-2 py-1 rounded text-center">FFF</span> <span class="bg-slate-800 px-2 py-1 rounded text-center">FFV</span> <span class="bg-slate-800 px-2 py-1 rounded text-center">FVF</span> <span class="bg-slate-800 px-2 py-1 rounded text-center">FVV</span> <span class="bg-slate-800 px-2 py-1 rounded text-center">VFF</span> <span class="bg-slate-800 px-2 py-1 rounded text-center">VFV</span> <span class="bg-slate-800 px-2 py-1 rounded text-center">VVF</span> <span class="bg-slate-800 px-2 py-1 rounded text-center">VVV</span>
+          </div>
+         </div>
+        </div>
+       </div><!-- Ejercicio Interactivo -->
+       <div class="practice-box rounded-2xl p-6">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2"><span class="text-2xl">✏️</span> ¡Practica!</h3>
+        <p class="text-slate-300 mb-4">Una estudiante debe elegir una computadora. Hay <strong class="text-purple-400">3 de escritorio</strong> y <strong class="text-purple-400">4 laptops</strong>. ¿Cuántas opciones tiene en total?</p>
+        <div class="flex flex-wrap gap-3"><button onclick="checkAnswer(7, this)" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors">A) 7</button> <button onclick="checkAnswer(12, this)" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors">B) 12</button> <button onclick="checkAnswer(6, this)" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors">C) 6</button> <button onclick="checkAnswer(8, this)" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors">D) 8</button>
+        </div>
+        <p id="answer-feedback-1" class="mt-4 text-sm hidden"></p>
+       </div>
+      </div>
+     </section><!-- Permutaciones -->
+     <section id="section-permutaciones" class="section-content hidden">
+      <header class="mb-8"><span class="inline-block px-3 py-1 bg-green-500/20 text-green-400 rounded-full text-sm font-medium mb-4">Tema 2</span>
+       <h2 class="text-3xl lg:text-4xl font-bold text-white mb-4">Permutaciones</h2>
+       <p class="text-slate-400 text-lg">Arreglos donde el orden SÍ importa</p>
+      </header>
+      <div class="space-y-6">
+       <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2"><span class="text-2xl">📖</span> Definición</h3>
+        <p class="text-slate-300 leading-relaxed mb-4">Una <strong class="text-green-400">permutación</strong> es un arreglo ordenado de objetos. En las permutaciones, el <strong class="text-yellow-400">orden importa</strong>: ABC es diferente de BAC.</p>
+        <div class="bg-slate-900/50 rounded-xl p-4 flex items-center justify-center gap-4">
+         <div class="text-center">
+          <div class="flex gap-1 mb-2"><span class="w-10 h-10 bg-blue-500 rounded flex items-center justify-center font-bold">A</span> <span class="w-10 h-10 bg-green-500 rounded flex items-center justify-center font-bold">B</span> <span class="w-10 h-10 bg-purple-500 rounded flex items-center justify-center font-bold">C</span>
+          </div><span class="text-slate-400 text-sm">ABC</span>
+         </div><span class="text-2xl text-slate-500">≠</span>
+         <div class="text-center">
+          <div class="flex gap-1 mb-2"><span class="w-10 h-10 bg-green-500 rounded flex items-center justify-center font-bold">B</span> <span class="w-10 h-10 bg-blue-500 rounded flex items-center justify-center font-bold">A</span> <span class="w-10 h-10 bg-purple-500 rounded flex items-center justify-center font-bold">C</span>
+          </div><span class="text-slate-400 text-sm">BAC</span>
+         </div>
+        </div>
+       </div><!-- Permutaciones de n objetos -->
+       <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2"><span class="text-2xl">🔢</span> Permutaciones de n Objetos (Sin Repetición)</h3>
+        <p class="text-slate-300 leading-relaxed mb-4">El número de formas de ordenar <strong class="text-blue-400">n objetos distintos</strong> en todas las posiciones posibles es el <strong class="text-green-400">factorial de n</strong>:</p>
+        <div class="formula-box rounded-xl p-4 text-center mb-6">
+         <p class="text-2xl font-bold text-white mono">P(n) = n!</p>
+         <p class="text-slate-400 text-sm mt-2">n! = n × (n-1) × (n-2) × ... × 2 × 1</p>
+        </div>
+        <div class="example-box rounded-xl p-5">
+         <h4 class="font-semibold text-teal-400 mb-3 flex items-center gap-2"><span>🏃</span> Ejemplo: Carrera de 5 corredores</h4>
+         <p class="text-slate-300 mb-3">¿De cuántas formas pueden llegar 5 corredores a la meta (ordenados del 1° al 5° lugar)?</p>
+         <div class="bg-slate-900/50 rounded-lg p-4 mono text-sm">
+          <p class="text-green-400">// Permutación de 5 objetos</p>
+          <p class="text-slate-300">P(5) = 5!</p>
+          <p class="text-slate-300">P(5) = 5 × 4 × 3 × 2 × 1</p>
+          <p class="text-yellow-400">P(5) = <strong class="text-white">120</strong> formas diferentes</p>
+         </div>
+        </div>
+       </div><!-- Permutaciones de n en r -->
+       <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2"><span class="text-2xl">📊</span> Permutaciones de n objetos tomados de r en r</h3>
+        <p class="text-slate-300 leading-relaxed mb-4">Cuando seleccionamos <strong class="text-blue-400">r objetos</strong> de un total de <strong class="text-blue-400">n objetos</strong> y el orden importa:</p>
+        <div class="formula-box rounded-xl p-4 text-center mb-6">
+         <p class="text-2xl font-bold text-white mono">P(n,r) = n! / (n-r)!</p>
+         <p class="text-slate-400 text-sm mt-2">También escrito como: n × (n-1) × ... × (n-r+1)</p>
+        </div>
+        <div class="example-box rounded-xl p-5">
+         <h4 class="font-semibold text-teal-400 mb-3 flex items-center gap-2"><span>🏅</span> Ejemplo: Medallas en competencia</h4>
+         <p class="text-slate-300 mb-3">Hay 8 competidores y se entregan medallas de oro, plata y bronce (3 posiciones). ¿Cuántos resultados posibles hay?</p>
+         <div class="bg-slate-900/50 rounded-lg p-4 mono text-sm">
+          <p class="text-green-400">// P(8,3) - elegir 3 de 8, orden importa</p>
+          <p class="text-slate-300">P(8,3) = 8! / (8-3)!</p>
+          <p class="text-slate-300">P(8,3) = 8! / 5!</p>
+          <p class="text-slate-300">P(8,3) = 8 × 7 × 6</p>
+          <p class="text-yellow-400">P(8,3) = <strong class="text-white">336</strong> resultados posibles</p>
+         </div>
+        </div>
+       </div><!-- Permutaciones con repetición -->
+       <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2"><span class="text-2xl">🔁</span> Permutaciones CON Repetición</h3>
+        <p class="text-slate-300 leading-relaxed mb-4">Cuando podemos <strong class="text-yellow-400">repetir elementos</strong> en cada posición:</p>
+        <div class="formula-box rounded-xl p-4 text-center mb-6">
+         <p class="text-2xl font-bold text-white mono">nʳ</p>
+         <p class="text-slate-400 text-sm mt-2">n opciones elevado a r posiciones</p>
+        </div>
+        <div class="example-box rounded-xl p-5">
+         <h4 class="font-semibold text-teal-400 mb-3 flex items-center gap-2"><span>🔐</span> Ejemplo: PIN de 4 dígitos</h4>
+         <p class="text-slate-300 mb-3">Un PIN tiene 4 posiciones y cada una puede ser un dígito del 0-9 (se pueden repetir).</p>
+         <div class="bg-slate-900/50 rounded-lg p-4 mono text-sm">
+          <p class="text-green-400">// 10 opciones por posición, 4 posiciones</p>
+          <p class="text-slate-300">opciones = 10 (dígitos 0-9)</p>
+          <p class="text-slate-300">posiciones = 4</p>
+          <p class="text-yellow-400">total = 10⁴ = <strong class="text-white">10,000</strong> PINs posibles</p>
+         </div>
+        </div>
+       </div><!-- Ejercicio -->
+       <div class="practice-box rounded-2xl p-6">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2"><span class="text-2xl">✏️</span> ¡Practica!</h3>
+        <p class="text-slate-300 mb-4">¿De cuántas formas diferentes se pueden ordenar las letras de la palabra <strong class="text-purple-400">"SOL"</strong>?</p>
+        <div class="flex flex-wrap gap-3"><button onclick="checkAnswer2(6, this)" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors">A) 6</button> <button onclick="checkAnswer2(3, this)" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors">B) 3</button> <button onclick="checkAnswer2(9, this)" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors">C) 9</button> <button onclick="checkAnswer2(27, this)" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors">D) 27</button>
+        </div>
+        <p id="answer-feedback-2" class="mt-4 text-sm hidden"></p>
+       </div>
+      </div>
+     </section><!-- Combinaciones -->
+     <section id="section-combinaciones" class="section-content hidden">
+      <header class="mb-8"><span class="inline-block px-3 py-1 bg-purple-500/20 text-purple-400 rounded-full text-sm font-medium mb-4">Tema 3</span>
+       <h2 class="text-3xl lg:text-4xl font-bold text-white mb-4">Combinaciones</h2>
+       <p class="text-slate-400 text-lg">Selecciones donde el orden NO importa</p>
+      </header>
+      <div class="space-y-6">
+       <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2"><span class="text-2xl">📖</span> Definición</h3>
+        <p class="text-slate-300 leading-relaxed mb-4">Una <strong class="text-purple-400">combinación</strong> es una selección de objetos donde el <strong class="text-yellow-400">orden NO importa</strong>. Seleccionar {A, B, C} es lo mismo que {C, B, A}.</p>
+        <div class="bg-slate-900/50 rounded-xl p-4 flex items-center justify-center gap-4">
+         <div class="text-center">
+          <div class="flex gap-1 mb-2"><span class="w-10 h-10 bg-blue-500 rounded flex items-center justify-center font-bold">A</span> <span class="w-10 h-10 bg-green-500 rounded flex items-center justify-center font-bold">B</span> <span class="w-10 h-10 bg-purple-500 rounded flex items-center justify-center font-bold">C</span>
+          </div><span class="text-slate-400 text-sm">{A, B, C}</span>
+         </div><span class="text-2xl text-green-400">=</span>
+         <div class="text-center">
+          <div class="flex gap-1 mb-2"><span class="w-10 h-10 bg-purple-500 rounded flex items-center justify-center font-bold">C</span> <span class="w-10 h-10 bg-green-500 rounded flex items-center justify-center font-bold">B</span> <span class="w-10 h-10 bg-blue-500 rounded flex items-center justify-center font-bold">A</span>
+          </div><span class="text-slate-400 text-sm">{C, B, A}</span>
+         </div>
+        </div>
+       </div><!-- Fórmula de combinaciones -->
+       <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2"><span class="text-2xl">🔢</span> Fórmula de Combinaciones</h3>
+        <p class="text-slate-300 leading-relaxed mb-4">El número de formas de seleccionar <strong class="text-blue-400">r objetos</strong> de un total de <strong class="text-blue-400">n objetos</strong> sin importar el orden es:</p>
+        <div class="formula-box rounded-xl p-4 text-center mb-6">
+         <p class="text-2xl font-bold text-white mono">C(n,r) = n! / (r! × (n-r)!)</p>
+         <p class="text-slate-400 text-sm mt-2">También escrito como: (n r) o "n choose r"</p>
+        </div>
+        <div class="bg-slate-900/50 rounded-xl p-4 mb-4">
+         <h4 class="font-semibold text-cyan-400 mb-2">💡 Diferencia con Permutaciones</h4>
+         <p class="text-slate-400 text-sm">La combinación divide entre r! porque elimina las repeticiones causadas por diferentes órdenes del mismo grupo.</p>
+        </div>
+       </div><!-- Combinaciones r = n -->
+       <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2"><span class="text-2xl">🎯</span> Caso Especial: r = n</h3>
+        <p class="text-slate-300 leading-relaxed mb-4">Cuando seleccionamos <strong class="text-green-400">todos los elementos</strong> (r = n):</p>
+        <div class="formula-box rounded-xl p-4 text-center mb-6">
+         <p class="text-2xl font-bold text-white mono">C(n,n) = 1</p>
+         <p class="text-slate-400 text-sm mt-2">Solo hay UNA forma de elegir todos los elementos</p>
+        </div>
+        <div class="example-box rounded-xl p-5">
+         <h4 class="font-semibold text-teal-400 mb-3">Ejemplo:</h4>
+         <p class="text-slate-300 mb-3">De 5 programadores, ¿de cuántas formas puedes seleccionar a los 5 para un equipo?</p>
+         <div class="bg-slate-900/50 rounded-lg p-4 mono text-sm">
+          <p class="text-green-400">// C(5,5) - elegir 5 de 5</p>
+          <p class="text-slate-300">C(5,5) = 5! / (5! × 0!)</p>
+          <p class="text-slate-300">C(5,5) = 120 / (120 × 1)</p>
+          <p class="text-yellow-400">C(5,5) = <strong class="text-white">1</strong></p>
+         </div>
+        </div>
+       </div><!-- Combinaciones r < n -->
+       <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2"><span class="text-2xl">📊</span> Caso General: r &lt; n</h3>
+        <div class="example-box rounded-xl p-5 mb-4">
+         <h4 class="font-semibold text-teal-400 mb-3 flex items-center gap-2"><span>👥</span> Ejemplo: Formar equipos</h4>
+         <p class="text-slate-300 mb-3">De una clase de <strong class="text-blue-400">10 estudiantes</strong>, ¿de cuántas formas puedes elegir <strong class="text-blue-400">3</strong> para un proyecto?</p>
+         <div class="bg-slate-900/50 rounded-lg p-4 mono text-sm">
+          <p class="text-green-400">// C(10,3) - elegir 3 de 10, orden no importa</p>
+          <p class="text-slate-300">C(10,3) = 10! / (3! × 7!)</p>
+          <p class="text-slate-300">C(10,3) = (10 × 9 × 8) / (3 × 2 × 1)</p>
+          <p class="text-slate-300">C(10,3) = 720 / 6</p>
+          <p class="text-yellow-400">C(10,3) = <strong class="text-white">120</strong> equipos posibles</p>
+         </div>
+        </div>
+        <div class="example-box rounded-xl p-5">
+         <h4 class="font-semibold text-teal-400 mb-3 flex items-center gap-2"><span>🎰</span> Ejemplo: Lotería</h4>
+         <p class="text-slate-300 mb-3">En una lotería debes elegir <strong class="text-blue-400">6 números</strong> de <strong class="text-blue-400">49 posibles</strong>. ¿Cuántas combinaciones existen?</p>
+         <div class="bg-slate-900/50 rounded-lg p-4 mono text-sm">
+          <p class="text-green-400">// C(49,6)</p>
+          <p class="text-slate-300">C(49,6) = 49! / (6! × 43!)</p>
+          <p class="text-yellow-400">C(49,6) = <strong class="text-white">13,983,816</strong> combinaciones</p>
+         </div>
+         <p class="text-slate-400 text-sm mt-3">¡Por eso es tan difícil ganar la lotería! 🎲</p>
+        </div>
+       </div><!-- Comparación -->
+       <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2"><span class="text-2xl">⚖️</span> Permutaciones vs Combinaciones</h3>
+        <div class="grid md:grid-cols-2 gap-4">
+         <div class="bg-green-900/20 border border-green-500/30 rounded-xl p-4">
+          <h4 class="font-semibold text-green-400 mb-2">Permutaciones</h4>
+          <ul class="text-slate-300 text-sm space-y-2">
+           <li>✓ El orden <strong>SÍ</strong> importa</li>
+           <li>✓ ABC ≠ BAC</li>
+           <li>✓ Ejemplo: Contraseñas, rankings</li>
+           <li>✓ Fórmula: P(n,r) = n!/(n-r)!</li>
+          </ul>
+         </div>
+         <div class="bg-purple-900/20 border border-purple-500/30 rounded-xl p-4">
+          <h4 class="font-semibold text-purple-400 mb-2">Combinaciones</h4>
+          <ul class="text-slate-300 text-sm space-y-2">
+           <li>✓ El orden <strong>NO</strong> importa</li>
+           <li>✓ {A,B,C} = {C,B,A}</li>
+           <li>✓ Ejemplo: Equipos, lotería</li>
+           <li>✓ Fórmula: C(n,r) = n!/[r!(n-r)!]</li>
+          </ul>
+         </div>
+        </div>
+       </div><!-- Ejercicio -->
+       <div class="practice-box rounded-2xl p-6">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2"><span class="text-2xl">✏️</span> ¡Practica!</h3>
+        <p class="text-slate-300 mb-4">De un grupo de <strong class="text-purple-400">6 amigos</strong>, ¿de cuántas formas puedes elegir <strong class="text-purple-400">2</strong> para ir al cine? (El orden no importa)</p>
+        <div class="flex flex-wrap gap-3"><button onclick="checkAnswer3(15, this)" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors">A) 15</button> <button onclick="checkAnswer3(30, this)" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors">B) 30</button> <button onclick="checkAnswer3(12, this)" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors">C) 12</button> <button onclick="checkAnswer3(6, this)" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors">D) 6</button>
+        </div>
+        <p id="answer-feedback-3" class="mt-4 text-sm hidden"></p>
+       </div>
+      </div>
+     </section><!-- Triángulo de Pascal -->
+     <section id="section-pascal" class="section-content hidden">
+      <header class="mb-8"><span class="inline-block px-3 py-1 bg-cyan-500/20 text-cyan-400 rounded-full text-sm font-medium mb-4">Tema 4</span>
+       <h2 class="text-3xl lg:text-4xl font-bold text-white mb-4">Triángulo de Pascal</h2>
+       <p class="text-slate-400 text-lg">El patrón mágico de las combinaciones</p>
+      </header>
+      <div class="space-y-6">
+       <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2"><span class="text-2xl">🔺</span> ¿Qué es el Triángulo de Pascal?</h3>
+        <p class="text-slate-300 leading-relaxed mb-4">El Triángulo de Pascal es un arreglo triangular de números donde cada número es la <strong class="text-cyan-400">suma de los dos números directamente arriba</strong> de él. Cada fila representa los coeficientes del binomio elevado a una potencia.</p><!-- Triángulo visual -->
+        <div class="bg-slate-900/50 rounded-xl p-6 text-center" id="pascal-triangle">
+         <div class="flex flex-col items-center gap-2">
+          <div class="flex justify-center gap-2"><span class="pascal-cell w-10 h-10 bg-slate-700 rounded-lg flex items-center justify-center font-bold text-cyan-400">1</span>
+          </div>
+          <div class="flex justify-center gap-2"><span class="pascal-cell w-10 h-10 bg-slate-700 rounded-lg flex items-center justify-center font-bold">1</span> <span class="pascal-cell w-10 h-10 bg-slate-700 rounded-lg flex items-center justify-center font-bold">1</span>
+          </div>
+          <div class="flex justify-center gap-2"><span class="pascal-cell w-10 h-10 bg-slate-700 rounded-lg flex items-center justify-center font-bold">1</span> <span class="pascal-cell w-10 h-10 bg-slate-700 rounded-lg flex items-center justify-center font-bold text-yellow-400">2</span> <span class="pascal-cell w-10 h-10 bg-slate-700 rounded-lg flex items-center justify-center font-bold">1</span>
+          </div>
+          <div class="flex justify-center gap-2"><span class="pascal-cell w-10 h-10 bg-slate-700 rounded-lg flex items-center justify-center font-bold">1</span> <span class="pascal-cell w-10 h-10 bg-slate-700 rounded-lg flex items-center justify-center font-bold text-yellow-400">3</span> <span class="pascal-cell w-10 h-10 bg-slate-700 rounded-lg flex items-center justify-center font-bold text-yellow-400">3</span> <span class="pascal-cell w-10 h-10 bg-slate-700 rounded-lg flex items-center justify-center font-bold">1</span>
+          </div>
+          <div class="flex justify-center gap-2"><span class="pascal-cell w-10 h-10 bg-slate-700 rounded-lg flex items-center justify-center font-bold">1</span> <span class="pascal-cell w-10 h-10 bg-slate-700 rounded-lg flex items-center justify-center font-bold text-yellow-400">4</span> <span class="pascal-cell w-10 h-10 bg-slate-700 rounded-lg flex items-center justify-center font-bold text-green-400">6</span> <span class="pascal-cell w-10 h-10 bg-slate-700 rounded-lg flex items-center justify-center font-bold text-yellow-400">4</span> <span class="pascal-cell w-10 h-10 bg-slate-700 rounded-lg flex items-center justify-center font-bold">1</span>
+          </div>
+          <div class="flex justify-center gap-2"><span class="pascal-cell w-10 h-10 bg-slate-700 rounded-lg flex items-center justify-center font-bold">1</span> <span class="pascal-cell w-10 h-10 bg-slate-700 rounded-lg flex items-center justify-center font-bold">5</span> <span class="pascal-cell w-10 h-10 bg-slate-700 rounded-lg flex items-center justify-center font-bold">10</span> <span class="pascal-cell w-10 h-10 bg-slate-700 rounded-lg flex items-center justify-center font-bold">10</span> <span class="pascal-cell w-10 h-10 bg-slate-700 rounded-lg flex items-center justify-center font-bold">5</span> <span class="pascal-cell w-10 h-10 bg-slate-700 rounded-lg flex items-center justify-center font-bold">1</span>
+          </div>
+         </div>
+         <p class="text-slate-400 text-sm mt-4">Fila 0 a Fila 5</p>
+        </div>
+       </div><!-- Relación con combinaciones -->
+       <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2"><span class="text-2xl">🔗</span> Relación con Combinaciones</h3>
+        <p class="text-slate-300 leading-relaxed mb-4">Cada número en el triángulo es una <strong class="text-cyan-400">combinación C(n,r)</strong>:</p>
+        <div class="formula-box rounded-xl p-4 text-center mb-6">
+         <p class="text-xl font-bold text-white mono">Posición (n,r) = C(n,r)</p>
+         <p class="text-slate-400 text-sm mt-2">Fila n, posición r (comenzando desde 0)</p>
+        </div>
+        <div class="bg-slate-900/50 rounded-xl p-4">
+         <p class="text-slate-300 mb-2">Ejemplos:</p>
+         <ul class="text-slate-400 text-sm space-y-1 mono">
+          <li>Fila 4, pos 2: C(4,2) = 6 ✓</li>
+          <li>Fila 5, pos 3: C(5,3) = 10 ✓</li>
+          <li>Fila 3, pos 1: C(3,1) = 3 ✓</li>
+         </ul>
+        </div>
+       </div><!-- Binomio de Newton -->
+       <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2"><span class="text-2xl">📐</span> Binomio Elevado a la Potencia n</h3>
+        <p class="text-slate-300 leading-relaxed mb-4">El <strong class="text-cyan-400">Teorema del Binomio</strong> nos permite expandir (a + b)ⁿ usando los coeficientes del Triángulo de Pascal:</p>
+        <div class="formula-box rounded-xl p-4 text-center mb-6">
+         <p class="text-lg font-bold text-white mono">(a + b)ⁿ = Σ C(n,k) × aⁿ⁻ᵏ × bᵏ</p>
+         <p class="text-slate-400 text-sm mt-2">k va de 0 a n</p>
+        </div>
+        <div class="example-box rounded-xl p-5">
+         <h4 class="font-semibold text-teal-400 mb-3">Ejemplo: (a + b)³</h4>
+         <div class="bg-slate-900/50 rounded-lg p-4 mono text-sm">
+          <p class="text-green-400">// Usando fila 3 del triángulo: 1, 3, 3, 1</p>
+          <p class="text-slate-300">(a + b)³ =</p>
+          <p class="text-slate-300 ml-4">1·a³·b⁰ + 3·a²·b¹ + 3·a¹·b² + 1·a⁰·b³</p>
+          <p class="text-yellow-400 mt-2">(a + b)³ = <strong class="text-white">a³ + 3a²b + 3ab² + b³</strong></p>
+         </div>
+        </div>
+       </div><!-- Propiedades -->
+       <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2"><span class="text-2xl">⭐</span> Propiedades del Triángulo</h3>
+        <div class="grid md:grid-cols-2 gap-4">
+         <div class="bg-slate-900/50 rounded-xl p-4 border border-slate-600/30">
+          <h4 class="font-semibold text-cyan-400 mb-2">Simetría</h4>
+          <p class="text-slate-400 text-sm">El triángulo es simétrico: C(n,r) = C(n, n-r)</p>
+         </div>
+         <div class="bg-slate-900/50 rounded-xl p-4 border border-slate-600/30">
+          <h4 class="font-semibold text-cyan-400 mb-2">Suma de Fila</h4>
+          <p class="text-slate-400 text-sm">La suma de cada fila es 2ⁿ</p>
+         </div>
+         <div class="bg-slate-900/50 rounded-xl p-4 border border-slate-600/30">
+          <h4 class="font-semibold text-cyan-400 mb-2">Bordes</h4>
+          <p class="text-slate-400 text-sm">Los bordes siempre son 1</p>
+         </div>
+         <div class="bg-slate-900/50 rounded-xl p-4 border border-slate-600/30">
+          <h4 class="font-semibold text-cyan-400 mb-2">Regla de Suma</h4>
+          <p class="text-slate-400 text-sm">C(n,r) = C(n-1,r-1) + C(n-1,r)</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </section><!-- Aplicaciones en Computación -->
+     <section id="section-aplicaciones" class="section-content hidden">
+      <header class="mb-8"><span class="inline-block px-3 py-1 bg-orange-500/20 text-orange-400 rounded-full text-sm font-medium mb-4">Tema 5</span>
+       <h2 class="text-3xl lg:text-4xl font-bold text-white mb-4">Aplicaciones en Computación</h2>
+       <p class="text-slate-400 text-lg">Cómo usar los métodos de conteo en programación</p>
+      </header>
+      <div class="space-y-6"><!-- Seguridad y Contraseñas -->
+       <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2"><span class="text-2xl">🔐</span> Seguridad: Análisis de Contraseñas</h3>
+        <p class="text-slate-300 leading-relaxed mb-4">Los métodos de conteo nos ayudan a calcular qué tan segura es una contraseña midiendo las combinaciones posibles.</p>
+        <div class="example-box rounded-xl p-5 mb-4">
+         <h4 class="font-semibold text-teal-400 mb-3">Comparación de Seguridad</h4>
+         <div class="space-y-3">
+          <div class="bg-slate-900/50 rounded-lg p-3">
+           <p class="text-slate-300 text-sm"><strong class="text-red-400">PIN 4 dígitos:</strong></p>
+           <p class="mono text-xs text-slate-400">10⁴ = 10,000 combinaciones</p>
+          </div>
+          <div class="bg-slate-900/50 rounded-lg p-3">
+           <p class="text-slate-300 text-sm"><strong class="text-yellow-400">Contraseña 8 caracteres (letras):</strong></p>
+           <p class="mono text-xs text-slate-400">26⁸ = 208,827,064,576 combinaciones</p>
+          </div>
+          <div class="bg-slate-900/50 rounded-lg p-3">
+           <p class="text-slate-300 text-sm"><strong class="text-green-400">Contraseña 8 caracteres (letras + números + símbolos):</strong></p>
+           <p class="mono text-xs text-slate-400">95⁸ = 6,634,204,312,890,625 combinaciones</p>
+          </div>
+         </div>
+        </div>
+        <div class="bg-slate-900/50 rounded-xl p-4 mono text-sm">
+         <p class="text-green-400">// Código para calcular combinaciones de contraseña</p>
+         <p class="text-slate-300">function calcularCombinaciones(caracteres, longitud) {'{'}</p>
+         <p class="text-slate-300 ml-4">return Math.pow(caracteres, longitud);</p>
+         <p class="text-slate-300">{'}'}</p>
+         <p class="text-slate-300 mt-2">console.log(calcularCombinaciones(95, 8));</p>
+         <p class="text-yellow-400">// → 6,634,204,312,890,625</p>
+        </div>
+       </div><!-- Algoritmos de Búsqueda -->
+       <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2"><span class="text-2xl">🔍</span> Análisis de Algoritmos</h3>
+        <p class="text-slate-300 leading-relaxed mb-4">Los métodos de conteo nos ayudan a entender la <strong class="text-orange-400">complejidad algorítmica</strong> y cuántas operaciones realizará un programa.</p>
+        <div class="grid md:grid-cols-2 gap-4 mb-4">
+         <div class="bg-slate-900/50 rounded-xl p-4 border border-slate-600/30">
+          <h4 class="font-semibold text-cyan-400 mb-2">Búsqueda Lineal</h4>
+          <p class="text-slate-400 text-sm mb-2">En el peor caso, revisa n elementos</p>
+          <p class="mono text-xs text-yellow-400">O(n) comparaciones</p>
+         </div>
+         <div class="bg-slate-900/50 rounded-xl p-4 border border-slate-600/30">
+          <h4 class="font-semibold text-cyan-400 mb-2">Búsqueda Binaria</h4>
+          <p class="text-slate-400 text-sm mb-2">Divide a la mitad cada vez</p>
+          <p class="mono text-xs text-green-400">O(log n) comparaciones</p>
+         </div>
+        </div>
+        <div class="example-box rounded-xl p-5">
+         <h4 class="font-semibold text-teal-400 mb-3">Problema del Viajante (TSP)</h4>
+         <p class="text-slate-300 text-sm mb-3">Encontrar la ruta más corta que visite n ciudades exactamente una vez.</p>
+         <div class="bg-slate-900/50 rounded-lg p-4 mono text-sm">
+          <p class="text-green-400">// Rutas posibles = (n-1)! / 2</p>
+          <p class="text-slate-300">// Para 10 ciudades:</p>
+          <p class="text-slate-300">rutas = (10-1)! / 2 = 9! / 2</p>
+          <p class="text-yellow-400">rutas = 181,440 rutas posibles</p>
+         </div>
+        </div>
+       </div><!-- Bases de Datos -->
+       <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2"><span class="text-2xl">🗄️</span> Bases de Datos y Consultas</h3>
+        <p class="text-slate-300 leading-relaxed mb-4">Al diseñar índices y consultas, necesitamos calcular las posibles combinaciones de campos.</p>
+        <div class="example-box rounded-xl p-5">
+         <h4 class="font-semibold text-teal-400 mb-3">Índices Compuestos</h4>
+         <p class="text-slate-300 text-sm mb-3">Si tienes 5 campos y quieres crear índices de 2 campos, ¿cuántos índices posibles hay?</p>
+         <div class="bg-slate-900/50 rounded-lg p-4 mono text-sm">
+          <p class="text-green-400">// C(5,2) = combinaciones de 2 campos de 5</p>
+          <p class="text-slate-300">indices = C(5,2) = 5! / (2! × 3!)</p>
+          <p class="text-yellow-400">indices = <strong class="text-white">10</strong> índices posibles</p>
+         </div>
+        </div>
+       </div><!-- Testing -->
+       <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2"><span class="text-2xl">🧪</span> Testing y Casos de Prueba</h3>
+        <p class="text-slate-300 leading-relaxed mb-4">En testing, calculamos cuántos casos de prueba necesitamos para cubrir todas las combinaciones posibles.</p>
+        <div class="example-box rounded-xl p-5">
+         <h4 class="font-semibold text-teal-400 mb-3">Pruebas de Condiciones</h4>
+         <p class="text-slate-300 text-sm mb-3">Un formulario tiene 4 campos obligatorios (vacío/lleno). ¿Cuántos casos de prueba?</p>
+         <div class="bg-slate-900/50 rounded-lg p-4 mono text-sm">
+          <p class="text-green-400">// Cada campo: 2 estados (vacío o lleno)</p>
+          <p class="text-slate-300">casos = 2 × 2 × 2 × 2 = 2⁴</p>
+          <p class="text-yellow-400">casos = <strong class="text-white">16</strong> casos de prueba</p>
+         </div>
+        </div>
+       </div><!-- Código de ejemplo general -->
+       <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center gap-2"><span class="text-2xl">💻</span> Funciones en JavaScript</h3>
+        <div class="bg-slate-900/50 rounded-xl p-4 mono text-sm overflow-x-auto">
+         <p class="text-green-400">// Factorial</p>
+         <p class="text-slate-300">function factorial(n) {'{'}</p>
+         <p class="text-slate-300 ml-4">if (n {'&lt;='} 1) return 1;</p>
+         <p class="text-slate-300 ml-4">return n * factorial(n - 1);</p>
+         <p class="text-slate-300">{'}'}</p>
+         <p class="text-slate-300 mt-4"></p>
+         <p class="text-green-400">// Permutación P(n,r)</p>
+         <p class="text-slate-300">function permutacion(n, r) {'{'}</p>
+         <p class="text-slate-300 ml-4">return factorial(n) / factorial(n - r);</p>
+         <p class="text-slate-300">{'}'}</p>
+         <p class="text-slate-300 mt-4"></p>
+         <p class="text-green-400">// Combinación C(n,r)</p>
+         <p class="text-slate-300">function combinacion(n, r) {'{'}</p>
+         <p class="text-slate-300 ml-4">return factorial(n) / (factorial(r) * factorial(n - r));</p>
+         <p class="text-slate-300">{'}'}</p>
+        </div>
+       </div>
+      </div>
+     </section><!-- Calculadora Interactiva -->
+     <section id="section-calculadora" class="section-content hidden">
+      <header class="mb-8"><span class="inline-block px-3 py-1 bg-pink-500/20 text-pink-400 rounded-full text-sm font-medium mb-4">Herramienta</span>
+       <h2 class="text-3xl lg:text-4xl font-bold text-white mb-4">Calculadora Interactiva</h2>
+       <p class="text-slate-400 text-lg">Practica calculando permutaciones y combinaciones</p>
+      </header>
+      <div class="grid md:grid-cols-2 gap-6"><!-- Factorial -->
+       <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50">
+        <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2"><span class="text-xl">🔢</span> Factorial (n!)</h3>
+        <div class="space-y-4">
+         <div><label class="block text-sm text-slate-400 mb-2" for="fact-n">Valor de n:</label> <input type="number" id="fact-n" min="0" max="20" value="5" class="calculator-input w-full px-4 py-2 rounded-lg text-white">
+         </div><button onclick="calculateFactorial()" class="w-full py-2 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg font-semibold hover:opacity-90 transition-opacity"> Calcular </button>
+         <div id="fact-result" class="bg-slate-900/50 rounded-lg p-4 text-center">
+          <p class="text-slate-400 text-sm">El resultado aparecerá aquí</p>
+         </div>
+        </div>
+       </div><!-- Permutación -->
+       <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50">
+        <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2"><span class="text-xl">🔄</span> Permutación P(n,r)</h3>
+        <div class="space-y-4">
+         <div class="grid grid-cols-2 gap-4">
+          <div><label class="block text-sm text-slate-400 mb-2" for="perm-n">n (total):</label> <input type="number" id="perm-n" min="1" max="20" value="5" class="calculator-input w-full px-4 py-2 rounded-lg text-white">
+          </div>
+          <div><label class="block text-sm text-slate-400 mb-2" for="perm-r">r (seleccionar):</label> <input type="number" id="perm-r" min="1" max="20" value="3" class="calculator-input w-full px-4 py-2 rounded-lg text-white">
+          </div>
+         </div><button onclick="calculatePermutation()" class="w-full py-2 bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg font-semibold hover:opacity-90 transition-opacity"> Calcular </button>
+         <div id="perm-result" class="bg-slate-900/50 rounded-lg p-4 text-center">
+          <p class="text-slate-400 text-sm">El resultado aparecerá aquí</p>
+         </div>
+        </div>
+       </div><!-- Combinación -->
+       <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50">
+        <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2"><span class="text-xl">🎯</span> Combinación C(n,r)</h3>
+        <div class="space-y-4">
+         <div class="grid grid-cols-2 gap-4">
+          <div><label class="block text-sm text-slate-400 mb-2" for="comb-n">n (total):</label> <input type="number" id="comb-n" min="1" max="20" value="6" class="calculator-input w-full px-4 py-2 rounded-lg text-white">
+          </div>
+          <div><label class="block text-sm text-slate-400 mb-2" for="comb-r">r (seleccionar):</label> <input type="number" id="comb-r" min="0" max="20" value="2" class="calculator-input w-full px-4 py-2 rounded-lg text-white">
+          </div>
+         </div><button onclick="calculateCombination()" class="w-full py-2 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg font-semibold hover:opacity-90 transition-opacity"> Calcular </button>
+         <div id="comb-result" class="bg-slate-900/50 rounded-lg p-4 text-center">
+          <p class="text-slate-400 text-sm">El resultado aparecerá aquí</p>
+         </div>
+        </div>
+       </div><!-- Contraseñas -->
+       <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50">
+        <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2"><span class="text-xl">🔐</span> Combinaciones de Contraseña</h3>
+        <div class="space-y-4">
+         <div class="grid grid-cols-2 gap-4">
+          <div><label class="block text-sm text-slate-400 mb-2" for="pass-chars">Caracteres:</label> <select id="pass-chars" class="calculator-input w-full px-4 py-2 rounded-lg text-white"> <option value="10">Solo números (10)</option> <option value="26">Solo letras (26)</option> <option value="36">Letras + números (36)</option> <option value="62">Mayús + minús + núm (62)</option> <option value="95" selected>Todos (95)</option> </select>
+          </div>
+          <div><label class="block text-sm text-slate-400 mb-2" for="pass-length">Longitud:</label> <input type="number" id="pass-length" min="1" max="16" value="8" class="calculator-input w-full px-4 py-2 rounded-lg text-white">
+          </div>
+         </div><button onclick="calculatePassword()" class="w-full py-2 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg font-semibold hover:opacity-90 transition-opacity"> Calcular </button>
+         <div id="pass-result" class="bg-slate-900/50 rounded-lg p-4 text-center">
+          <p class="text-slate-400 text-sm">El resultado aparecerá aquí</p>
+         </div>
+        </div>
+       </div>
+      </div><!-- Generador de Pascal -->
+      <div class="card-glow bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700/50 mt-6">
+       <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2"><span class="text-xl">🔺</span> Generador de Triángulo de Pascal</h3>
+       <div class="flex flex-wrap items-end gap-4 mb-4">
+        <div><label class="block text-sm text-slate-400 mb-2" for="pascal-rows">Número de filas:</label> <input type="number" id="pascal-rows" min="1" max="10" value="6" class="calculator-input px-4 py-2 rounded-lg text-white w-24">
+        </div><button onclick="generatePascal()" class="px-6 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-lg font-semibold hover:opacity-90 transition-opacity"> Generar </button>
+       </div>
+       <div id="pascal-output" class="bg-slate-900/50 rounded-xl p-6 overflow-x-auto">
+        <p class="text-slate-400 text-sm text-center">Haz clic en "Generar" para ver el triángulo</p>
+       </div>
+      </div>
+     </section>
+    </div>
+   </main>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      blog_title: 'Métodos de Conteo',
+      school_name: 'CONALEP Salamanca',
+      subject_name: 'Matemáticas Discretas',
+      background_color: '#0f172a',
+      surface_color: '#1e293b',
+      text_color: '#e2e8f0',
+      primary_action_color: '#3b82f6',
+      secondary_action_color: '#06b6d4'
+    };
+
+    // Current active section
+    let currentSection = 'intro';
+
+    // Initialize Elements SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          // Update title
+          const titleEl = document.getElementById('blog-title');
+          if (titleEl) titleEl.textContent = config.blog_title || defaultConfig.blog_title;
+          
+          // Update school name
+          const schoolEl = document.getElementById('school-name');
+          if (schoolEl) schoolEl.textContent = config.school_name || defaultConfig.school_name;
+          
+          // Update subject name
+          const subjectEl = document.getElementById('subject-name');
+          if (subjectEl) subjectEl.textContent = config.subject_name || defaultConfig.subject_name;
+          
+          // Apply colors
+          const bgColor = config.background_color || defaultConfig.background_color;
+          const surfaceColor = config.surface_color || defaultConfig.surface_color;
+          const textColor = config.text_color || defaultConfig.text_color;
+          const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;
+          const secondaryColor = config.secondary_action_color || defaultConfig.secondary_action_color;
+          
+          document.body.style.color = textColor;
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => { config.background_color = value; window.elementSdk.setConfig({ background_color: value }); }
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (value) => { config.surface_color = value; window.elementSdk.setConfig({ surface_color: value }); }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => { config.text_color = value; window.elementSdk.setConfig({ text_color: value }); }
+            },
+            {
+              get: () => config.primary_action_color || defaultConfig.primary_action_color,
+              set: (value) => { config.primary_action_color = value; window.elementSdk.setConfig({ primary_action_color: value }); }
+            },
+            {
+              get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (value) => { config.secondary_action_color = value; window.elementSdk.setConfig({ secondary_action_color: value }); }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['blog_title', config.blog_title || defaultConfig.blog_title],
+          ['school_name', config.school_name || defaultConfig.school_name],
+          ['subject_name', config.subject_name || defaultConfig.subject_name]
+        ])
+      });
+    }
+
+    // Navigation function
+    function showSection(sectionId) {
+      // Hide all sections
+      document.querySelectorAll('.section-content').forEach(section => {
+        section.classList.add('hidden');
+      });
+      
+      // Show selected section
+      const targetSection = document.getElementById('section-' + sectionId);
+      if (targetSection) {
+        targetSection.classList.remove('hidden');
+      }
+      
+      // Update nav items
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('active');
+        if (item.dataset.section === sectionId) {
+          item.classList.add('active');
+        }
+      });
+      
+      currentSection = sectionId;
+    }
+
+    // Quiz functions
+    function checkAnswer(answer, btn) {
+      const feedback = document.getElementById('answer-feedback-1');
+      feedback.classList.remove('hidden');
+      
+      if (answer === 7) {
+        feedback.textContent = '✅ ¡Correcto! 3 + 4 = 7 opciones (Principio de Adición)';
+        feedback.className = 'mt-4 text-sm text-green-400';
+        btn.classList.add('bg-green-600');
+      } else {
+        feedback.textContent = '❌ Incorrecto. Recuerda: usamos el principio de adición porque son opciones excluyentes.';
+        feedback.className = 'mt-4 text-sm text-red-400';
+        btn.classList.add('bg-red-600');
+      }
+    }
+
+    function checkAnswer2(answer, btn) {
+      const feedback = document.getElementById('answer-feedback-2');
+      feedback.classList.remove('hidden');
+      
+      if (answer === 6) {
+        feedback.textContent = '✅ ¡Correcto! P(3) = 3! = 3 × 2 × 1 = 6 formas';
+        feedback.className = 'mt-4 text-sm text-green-400';
+        btn.classList.add('bg-green-600');
+      } else {
+        feedback.textContent = '❌ Incorrecto. Usa la fórmula de permutaciones: n! = 3! = 6';
+        feedback.className = 'mt-4 text-sm text-red-400';
+        btn.classList.add('bg-red-600');
+      }
+    }
+
+    function checkAnswer3(answer, btn) {
+      const feedback = document.getElementById('answer-feedback-3');
+      feedback.classList.remove('hidden');
+      
+      if (answer === 15) {
+        feedback.textContent = '✅ ¡Correcto! C(6,2) = 6!/(2!×4!) = 15 formas';
+        feedback.className = 'mt-4 text-sm text-green-400';
+        btn.classList.add('bg-green-600');
+      } else {
+        feedback.textContent = '❌ Incorrecto. C(6,2) = (6×5)/(2×1) = 15';
+        feedback.className = 'mt-4 text-sm text-red-400';
+        btn.classList.add('bg-red-600');
+      }
+    }
+
+    // Calculator functions
+    function factorial(n) {
+      if (n <= 1) return 1;
+      return n * factorial(n - 1);
+    }
+
+    function calculateFactorial() {
+      const n = parseInt(document.getElementById('fact-n').value);
+      if (n < 0 || n > 20) {
+        document.getElementById('fact-result').innerHTML = '<p class="text-red-400">Por favor ingresa un número entre 0 y 20</p>';
+        return;
+      }
+      const result = factorial(n);
+      document.getElementById('fact-result').innerHTML = `
+        <p class="text-cyan-400 text-lg font-bold">${n}! = ${result.toLocaleString()}</p>
+        <p class="text-slate-400 text-xs mt-2">${n}! = ${Array.from({length: n}, (_, i) => n - i).join(' × ')} = ${result.toLocaleString()}</p>
+      `;
+    }
+
+    function calculatePermutation() {
+      const n = parseInt(document.getElementById('perm-n').value);
+      const r = parseInt(document.getElementById('perm-r').value);
+      
+      if (r > n) {
+        document.getElementById('perm-result').innerHTML = '<p class="text-red-400">r no puede ser mayor que n</p>';
+        return;
+      }
+      
+      const result = factorial(n) / factorial(n - r);
+      document.getElementById('perm-result').innerHTML = `
+        <p class="text-green-400 text-lg font-bold">P(${n},${r}) = ${result.toLocaleString()}</p>
+        <p class="text-slate-400 text-xs mt-2">${n}! / ${n-r}! = ${result.toLocaleString()}</p>
+      `;
+    }
+
+    function calculateCombination() {
+      const n = parseInt(document.getElementById('comb-n').value);
+      const r = parseInt(document.getElementById('comb-r').value);
+      
+      if (r > n) {
+        document.getElementById('comb-result').innerHTML = '<p class="text-red-400">r no puede ser mayor que n</p>';
+        return;
+      }
+      
+      const result = factorial(n) / (factorial(r) * factorial(n - r));
+      document.getElementById('comb-result').innerHTML = `
+        <p class="text-purple-400 text-lg font-bold">C(${n},${r}) = ${result.toLocaleString()}</p>
+        <p class="text-slate-400 text-xs mt-2">${n}! / (${r}! × ${n-r}!) = ${result.toLocaleString()}</p>
+      `;
+    }
+
+    function calculatePassword() {
+      const chars = parseInt(document.getElementById('pass-chars').value);
+      const length = parseInt(document.getElementById('pass-length').value);
+      
+      const result = Math.pow(chars, length);
+      document.getElementById('pass-result').innerHTML = `
+        <p class="text-orange-400 text-lg font-bold">${result.toLocaleString()}</p>
+        <p class="text-slate-400 text-xs mt-2">${chars}^${length} combinaciones posibles</p>
+      `;
+    }
+
+    function generatePascal() {
+      const rows = parseInt(document.getElementById('pascal-rows').value);
+      const output = document.getElementById('pascal-output');
+      
+      let html = '<div class="flex flex-col items-center gap-2">';
+      
+      for (let i = 0; i < rows; i++) {
+        html += '<div class="flex justify-center gap-2">';
+        for (let j = 0; j <= i; j++) {
+          const value = factorial(i) / (factorial(j) * factorial(i - j));
+          html += `<span class="pascal-cell w-10 h-10 bg-slate-700 rounded-lg flex items-center justify-center font-bold text-sm">${value}</span>`;
+        }
+        html += '</div>';
+      }
+      
+      html += '</div>';
+      html += `<p class="text-slate-400 text-sm mt-4 text-center">Fila 0 a Fila ${rows - 1}</p>`;
+      
+      output.innerHTML = html;
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d34ba4783f6ac44',t:'MTc3MTk5NjU1NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
